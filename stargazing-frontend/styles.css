@@ -167,3 +167,23 @@ body::after{content:"";position:fixed;inset:0;z-index:0;background:radial-gradie
   .explore-search-card .card-heading{margin-bottom:32px;}
   .window-time strong{font-size:clamp(13px,3vw,20px);}
 }
+
+/* Search button spacing */
+#search-form .primary-button,
+#update-search-button {
+    margin-top: 24px;
+}
+
+/* Search validation message */
+.form-error {
+    min-height: 0;
+    color: #e6a9ba;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 8px 0 0;
+}
+
+    /* Hide the message when there is no error */
+    .form-error:empty {
+        margin: 0;
+    }
