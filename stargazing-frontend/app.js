@@ -147,13 +147,52 @@ function zonedParts(date,timeZone){
   const p=Object.fromEntries(parts.map(v=>[v.type,v.value]));
   return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`};
 }
-async function runSearch(place,date,start,end,duration,errorId,button){
-  const errorEl=$(errorId);errorEl.textContent='';
-  if(!place){errorEl.textContent='Select a city or street address from the suggestions.';return;}
-  if(!date||!start||!end){errorEl.textContent='Please complete the date and time fields.';return;}
-  let interval,locationFields;
-  try{interval=buildUTCInterval(date,start,end);locationFields=extractLocation(place)}catch(e){errorEl.textContent=e.message;return;}
-  if((new Date(interval.end_utc)-new Date(interval.start_utc))/3600000>12){errorEl.textContent='Choose an interval of no more than 12 hours.';return;}
+async function runSearch(place, date, start, end, duration, errorId, button) {
+    const errorEl = $(errorId);
+    errorEl.textContent = '';
+
+    if (!place) {
+        errorEl.textContent = 'Select a city or street address from the suggestions.';
+        return;
+    }
+
+    if (!date || !start || !end) {
+        errorEl.textContent = 'Please complete the date and time fields.';
+        return;
+    }
+
+    let interval, locationFields;
+
+    try {
+        interval = buildUTCInterval(date, start, end);
+        locationFields = extractLocation(place);
+    } catch (e) {
+        errorEl.textContent = e.message;
+        return;
+    }
+
+    // Calculate the available time range in minutes.
+    const availableMinutes =
+        (new Date(interval.end_utc) -
+            new Date(interval.start_utc)) / 60000;
+
+    // Validate the selected stargazing duration.
+    if (![30, 60, 90, 120, 150, 180].includes(duration)) {
+        errorEl.textContent = 'Please select a valid window length.';
+        return;
+    }
+
+    if (availableMinutes < duration) {
+        errorEl.textContent =
+            `The selected time range must be at least ${duration} minutes. Please adjust your start or end time.`;
+        return;
+    }
+
+    // Keep the existing maximum interval restriction.
+    if (availableMinutes > 12 * 60) {
+        errorEl.textContent = 'Choose an interval of no more than 12 hours.';
+        return;
+    }
   const original=button?.innerHTML;
   if(button){button.disabled=true;button.innerHTML='<span>Evaluating selected location…</span><span class="button-arrow">…</span>';}
   try{
@@ -162,7 +201,8 @@ async function runSearch(place,date,start,end,duration,errorId,button){
     const placeZone=place.timezone||LOCAL_TIME_ZONE;
     const zonedStart=zonedParts(new Date(interval.start_utc),placeZone);
     const zonedEnd=zonedParts(new Date(interval.end_utc),placeZone);
-    const planRequest={...locationFields,date:zonedStart.date,start_time:zonedStart.time,end_time:zonedEnd.time};
+      const planRequest = {
+          ...locationFields, date: zonedStart.date, start_time: zonedStart.time, end_time: zonedEnd.time, duration_minutes: duration};
     const plan=await postApi('/stargazing/plan',planRequest);
     const loc=plan?.requested_location,range=plan?.interval;
     if(!loc||!range?.start_utc||!range?.end_utc)throw new Error('Plan response missing requested_location or interval.');
@@ -171,7 +211,8 @@ async function runSearch(place,date,start,end,duration,errorId,button){
     const zone=loc.timezone||placeZone;
     state.location={...place,name:loc.display_name||place.name,latitude,longitude,timezone:zone};
     state.plan=plan;
-    state.request={latitude,longitude,timezone:zone,start_utc:range.start_utc,end_utc:range.end_utc};
+      state.request = {
+          latitude, longitude, timezone: zone, start_utc: range.start_utc, end_utc: range.end_utc, duration_minutes: duration};
     state.response={alternatives:[],candidate_count:null,shortlisted_count:null,evaluated_count:null,warnings:[]};
     state.nearbyError=null;state.nearbyLoading=true;state.liveData=true;
     state.date=date;state.start=start;state.end=end;state.duration=duration;
