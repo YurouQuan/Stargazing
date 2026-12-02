@@ -22,7 +22,7 @@ const SAMPLE_RESPONSE = {
 const LOCAL_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const localToday = (() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 const state = {
-  request:{...SAMPLE_REQUEST}, response:{alternatives:[],candidate_count:null,shortlisted_count:null,evaluated_count:null,warnings:[]}, plan:null, nearbyError:null,
+  request:{...SAMPLE_REQUEST}, response:{alternatives:[],candidate_count:null,shortlisted_count:null,evaluated_count:null,warnings:[]}, plan:null, nearbyError:null, nearbyLoading:false,
   location:{name:'Evanston, Illinois',latitude:SAMPLE_REQUEST.latitude,longitude:SAMPLE_REQUEST.longitude,timezone:LOCAL_TIME_ZONE,country:'United States',stateCode:'IL',locationType:'city'},
   date:localToday, start:'20:00', end:'23:00', duration:60,
   selectedSiteId:'__main_location__',
@@ -56,17 +56,29 @@ function showPage(name){
 }
 function renderSummary(){
   setText('map-subtitle',`Places within 50 km of ${state.location.name}`);
-  setText('site-count',String(sites().length).padStart(2,'0'));
+  setText('site-count',state.nearbyLoading ? '…' : String(sites().length).padStart(2,'0'));
   setText('main-location-name',state.location.name);
   setText('main-location-coords',`${state.request.latitude.toFixed(5)}, ${state.request.longitude.toFixed(5)}`);
   const mainScore = mainSite().assessment?.best_window?.score;
   setText('main-location-score', Number.isFinite(mainScore)
     ? `Score: ${fmtNum(mainScore, 1)} / 100`
     : 'Score: Not available');
+  const nearbyWarnings=state.response?.warnings||[];
+  const emptyMessage=state.nearbyLoading
+    ? 'Your location is ready. Evaluating nearby locations… You can open your location above while we search.'
+    : state.nearbyError
+      ? 'Nearby results unavailable: '+state.nearbyError
+      : nearbyWarnings.includes('NO_SCORABLE_CANDIDATES')
+        ? 'No nearby locations could be scored for this time range. You can still open your location above.'
+        : state.response?.candidate_count===0
+          ? 'No catalog locations were found within 50 km. You can still open your location above.'
+          : 'No higher-scoring nearby candidates were returned. You can still open your main location above.';
+  $('site-chips').setAttribute('aria-busy',String(state.nearbyLoading));
+  $('site-chips').setAttribute('aria-live','polite');
   $('site-chips').innerHTML=sites().length ? sites().map((s,i)=>{
     const a=s.assessment||{},w=a.best_window||{},score=Number.isFinite(w.score)?`${fmtNum(w.score,1)} / 100`:(a.status||'No assessment');
     return `<button class="site-chip" data-site="${escapeHTML(s.id)}"><span class="chip-order">${String(i+1).padStart(2,'0')}</span><strong>${escapeHTML(s.display_name)}</strong><small>${fmtNum(s.distance_km,2)} km · ${escapeHTML(score)}</small></button>`;
-  }).join('') : `<div class="site-empty">${escapeHTML(state.nearbyError ? 'Nearby results unavailable: '+state.nearbyError : 'No higher-scoring nearby candidates were returned. You can still open your main location above.')}</div>`;
+  }).join('') : `<div class="site-empty" role="status">${escapeHTML(emptyMessage)}</div>`;
   $('site-chips').querySelectorAll('[data-site]').forEach(b=>b.addEventListener('click',()=>selectSite(b.dataset.site)));
   $('explore-location-input').value=state.location.name;
   $('explore-date-input').value=state.date;$('explore-start-input').value=state.start;$('explore-end-input').value=state.end;$('explore-duration-input').value=String(state.duration);
@@ -161,7 +173,7 @@ async function runSearch(place,date,start,end,duration,errorId,button){
     state.plan=plan;
     state.request={latitude,longitude,timezone:zone,start_utc:range.start_utc,end_utc:range.end_utc};
     state.response={alternatives:[],candidate_count:null,shortlisted_count:null,evaluated_count:null,warnings:[]};
-    state.nearbyError=null;state.liveData=true;
+    state.nearbyError=null;state.nearbyLoading=true;state.liveData=true;
     state.date=date;state.start=start;state.end=end;state.duration=duration;
     state.selectedSiteId='__main_location__';selectedHomePlace=place;selectedExplorePlace=place;
     showPage('explore');
@@ -173,6 +185,7 @@ async function runSearch(place,date,start,end,duration,errorId,button){
       if(!Array.isArray(nearby?.alternatives))throw new Error('Nearby response missing alternatives array.');
       state.response=nearby; // Preserve backend order; no client-side sorting.
     }catch(e){state.nearbyError=e.message;state.response={alternatives:[],warnings:[]};}
+    finally{state.nearbyLoading=false;}
     renderSummary();if($('page-explore').classList.contains('active'))scheduleMapInit('explore');
   }catch(e){errorEl.textContent=e.message;}
   finally{if(button){button.disabled=false;button.innerHTML=original;}}
