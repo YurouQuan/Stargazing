@@ -35,19 +35,34 @@
           <div class="card-heading"><div><div class="step-label">01 / DISCOVER</div><h2>Where will the night take you?</h2></div><span class="card-icon">✧</span></div>
           <p class="card-intro">Choose a place and a time. We’ll help you find the best conditions for stargazing.</p>
           <form id="search-form" novalidate>
-            <div class="field-group">
-              <label for="location-input">LOCATION</label>
-              <div class="location-wrap"><span class="input-icon">⌖</span><input id="location-input" name="location" autocomplete="off" value="Evanston, Illinois" placeholder="Search a city or place" required aria-autocomplete="list" aria-expanded="false" aria-controls="location-suggestions"><span class="input-trailing">⌕</span><div id="location-suggestions" class="suggestions" role="listbox"></div></div>
-              <div class="field-hint" id="location-hint">Search for a U.S. city or address.</div>
-            </div>
-            <div class="field-grid">
-              <div class="field-group"><label for="date-input">DATE</label><input type="date" id="date-input" required></div>
-              <div class="field-group"><label for="duration-input">WINDOW LENGTH</label><div class="select-wrap"><select id="duration-input"><option value="60" selected>60 minutes</option></select></div></div>
-              <div class="field-group"><label for="start-input">START TIME</label><input type="time" id="start-input" value="20:00" required></div>
-              <div class="field-group"><label for="end-input">END TIME</label><input type="time" id="end-input" value="23:00" required></div>
-            </div>
-            <p class="form-error" id="form-error" role="alert"></p>
-            <button class="primary-button" type="submit"><span>Find stargazing conditions</span><span class="button-arrow">↗</span></button>
+              <div class="field-group">
+                  <label for="location-input">LOCATION</label>
+                  <div class="location-wrap"><span class="input-icon">⌖</span><input id="location-input" name="location" autocomplete="off" value="Evanston, Illinois" placeholder="Search a city or place" required aria-autocomplete="list" aria-expanded="false" aria-controls="location-suggestions"><span class="input-trailing">⌕</span><div id="location-suggestions" class="suggestions" role="listbox"></div></div>
+                  <div class="field-hint" id="location-hint">Search for a U.S. city or address.</div>
+              </div>
+              <div class="field-grid">
+                  <div class="field-group"><label for="date-input">DATE</label><input type="date" id="date-input" required></div>
+                  <div class="field-group">
+                      <label for="duration-input">WINDOW LENGTH</label>
+                      <div class="select-wrap">
+                          <select id="duration-input">
+                              <option value="30">30 minutes</option>
+                              <option value="60" selected>60 minutes</option>
+                              <option value="90">90 minutes</option>
+                              <option value="120">120 minutes</option>
+                              <option value="150">150 minutes</option>
+                              <option value="180">180 minutes</option>
+                          </select>
+                      </div>
+                  </div>
+                  <div class="field-group"><label for="start-input">START TIME</label><input type="time" id="start-input" value="20:00" required></div>
+                  <div class="field-group"><label for="end-input">END TIME</label><input type="time" id="end-input" value="23:00" required></div>
+              </div>
+              <button class="primary-button" type="submit">
+                  <span>Find stargazing conditions</span>
+                  <span class="button-arrow">↗</span>
+              </button>
+              <p class="form-error" id="form-error" role="alert"></p>
           </form>
         </div>
       </div>
@@ -58,20 +73,50 @@
       <aside class="criteria-column explore-search-column">
         <div class="eyebrow"><span class="eyebrow-line"></span> REFINE YOUR SEARCH</div>
         <div class="search-card explore-search-card">
-          <div class="card-heading"><div><div class="step-label">02 / EXPLORE</div><h2>Adjust your night.</h2></div><span class="card-icon">✧</span></div>
-          <div class="field-group">
-            <label for="explore-location-input">LOCATION</label>
-            <div class="location-wrap"><span class="input-icon">⌖</span><input id="explore-location-input" autocomplete="off" value="Evanston, Illinois" placeholder="Search a city or place" aria-autocomplete="list" aria-expanded="false" aria-controls="explore-location-suggestions"><span class="input-trailing">⌕</span><div id="explore-location-suggestions" class="suggestions" role="listbox"></div></div>
-            <div class="field-hint" id="explore-location-hint">Search for a U.S. city or address.</div>
-          </div>
-          <div class="field-grid">
-            <div class="field-group"><label for="explore-date-input">DATE</label><input type="date" id="explore-date-input"></div>
-            <div class="field-group"><label for="explore-duration-input">WINDOW LENGTH</label><div class="select-wrap"><select id="explore-duration-input"><option value="60">60 minutes</option></select></div></div>
-            <div class="field-group"><label for="explore-start-input">START TIME</label><input type="time" id="explore-start-input"></div>
-            <div class="field-group"><label for="explore-end-input">END TIME</label><input type="time" id="explore-end-input"></div>
-          </div>
-          <p class="form-error" id="explore-form-error" role="alert"></p>
-          <button class="primary-button" id="update-search-button" type="button"><span>Update search</span><span class="button-arrow">↗</span></button>
+            <div class="card-heading"><div><div class="step-label">02 / EXPLORE</div><h2>Adjust your night.</h2></div><span class="card-icon">✧</span></div>
+            <div class="field-group">
+                <label for="explore-location-input">LOCATION</label>
+                <div class="location-wrap"><span class="input-icon">⌖</span><input id="explore-location-input" autocomplete="off" value="Evanston, Illinois" placeholder="Search a city or place" aria-autocomplete="list" aria-expanded="false" aria-controls="explore-location-suggestions"><span class="input-trailing">⌕</span><div id="explore-location-suggestions" class="suggestions" role="listbox"></div></div>
+                <div class="field-hint" id="explore-location-hint">Search for a U.S. city or address.</div>
+            </div>
+
+            <div class="field-grid">
+                <div class="field-group">
+                    <label for="explore-date-input">DATE</label>
+                    <input type="date" id="explore-date-input">
+                </div>
+
+                <div class="field-group">
+                    <label for="explore-duration-input">WINDOW LENGTH</label>
+                    <div class="select-wrap">
+                        <select id="explore-duration-input">
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>60 minutes</option>
+                            <option value="90">90 minutes</option>
+                            <option value="120">120 minutes</option>
+                            <option value="150">150 minutes</option>
+                            <option value="180">180 minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="explore-start-input">START TIME</label>
+                    <input type="time" id="explore-start-input">
+                </div>
+
+                <div class="field-group">
+                    <label for="explore-end-input">END TIME</label>
+                    <input type="time" id="explore-end-input">
+                </div>
+            </div>
+
+            <button class="primary-button" id="update-search-button" type="button">
+                <span>Update search</span>
+                <span class="button-arrow">↗</span>
+            </button>
+
+            <p class="form-error" id="explore-form-error" role="alert"></p>
         </div>
         <div class="main-location-card">
           <div class="card-topline"><span>YOUR MAIN LOCATION</span><span class="legend-radius">SEARCH CENTER</span></div>
